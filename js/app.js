@@ -16,6 +16,9 @@
   let pcfg = null;            // product being configured
   let pending = null;         // order waiting for payment
   let payFail = false;
+  let brand = String(store.get('brand', '') || '').slice(0, 24); // a name the visitor typed, shown on the mockups
+  let dealt = false;          // the hero cards are dealt in once per visit
+  A.setBrand(brand);
   const co = { name: '', phone: '', email: '', company: '', method: 'pickup', addr: '', postcode: '', city: '', state: 'Terengganu', pay: 'fpx', bank: '', wallet: '', note: '' };
 
   const tr = (en, ms) => (lang === 'ms' ? ms : en);
@@ -165,7 +168,7 @@
   function card(p) {
     const f = fromOf(p);
     return `<a class="pcard" href="#/p/${p.id}">
-      <div class="tile">${A.render(p, defCfg(p))}</div>
+      <div class="tile" data-art="${p.id}">${A.render(p, defCfg(p))}</div>
       <div class="pcard-b"><span class="cat" style="--c:${C[p.cat].c}">${L(C[p.cat].name)}</span>
         <h3>${L(p.name)}</h3><p>${L(p.tag)}</p>
         <p class="from">${tr('From', 'Dari')} <b>${rm(f.price)}</b> <span>/ ${f.per}</span></p></div></a>`;
@@ -187,11 +190,17 @@
         <p class="lede">${tr('Banners, stickers, business cards, display stands and apparel. Choose your options, see the price straight away and order online.', 'Banner, sticker, kad nama, display stand dan baju. Pilih spesifikasi, terus nampak harga dan tempah secara online.')}</p>
         <div class="hero-cta"><a class="btn btn-y" href="#/shop">${tr('Shop now', 'Beli sekarang')}</a><a class="btn btn-line-w" href="#/home/how">${tr('How to order', 'Cara tempah')}</a></div>
       </div></div>
-      <div class="hero-art">${A.hero()}</div>
+      <div class="hero-art">
+        <div class="wall${dealt ? '' : ' deal'}" id="wall" aria-hidden="true">${A.wall().map((t, i) => `<div class="wall-row" style="--r:${i}"><div class="wall-track" style="--t:${[150, 190, 165, 205, 175, 195][i]}s">${t}</div></div>`).join('')}</div>
+        <form class="try" data-form="try">
+          <label for="brand">${tr('See your name in print', 'Lihat nama anda dicetak')}</label>
+          <div class="try-f"><input id="brand" data-in="brand" type="text" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="${tr('Type your business name', 'Taip nama bisnes anda')}" value="${esc(brand)}"><button type="button" class="try-x" data-act="brandx" aria-label="${tr('Clear the name', 'Kosongkan nama')}"${brand.trim() ? '' : ' hidden'}>${I.x}</button></div>
+        </form>
+      </div>
     </section>
-    <section class="cats" aria-label="${tr('Categories', 'Kategori')}"><div class="wrap"><ul>
-      ${D.cats.map(c => { const ps = D.products.filter(p => p.cat === c.id), p = ps[0], low = Math.min(...ps.map(x => fromOf(x).price)); return `<li><a href="#/shop/${c.id}"><span class="cat-art">${A.render(p, defCfg(p))}</span><b>${L(c.name)}</b><span>${tr('from', 'dari')} ${rm(low)}</span></a></li>`; }).join('')}
-    </ul></div></section>
+    <section class="cblocks" aria-label="${tr('Categories', 'Kategori')}"><ul>
+      ${D.cats.map(c => { const low = Math.min(...D.products.filter(p => p.cat === c.id).map(x => fromOf(x).price)), p = P[c.art]; return `<li><a href="#/shop/${c.id}" style="--bg:${c.b};--fg:${c.fg}"><span class="cb-t"><b>${L(c.name)}</b><span>${tr('from', 'dari')} ${rm(low)}</span></span><span class="cb-art" data-art="${p.id}">${A.render(p, defCfg(p))}</span><span class="cb-go">${I.arrow}</span></a></li>`; }).join('')}
+    </ul></section>
     <section class="sec"><div class="wrap">
       <header class="sec-h"><h2>${tr('See your price before you order', 'Nampak harga sebelum tempah')}</h2><a class="more" href="#/shop">${tr('All products', 'Semua produk')}${I.arrow}</a></header>
       <div class="grid">${feat.map(card).join('')}</div>
@@ -217,11 +226,13 @@
         <a class="btn btn-line" href="${wa(tr('Hi OD&P, I would like a quotation for: ', 'Hai OD&P, saya nak minta sebut harga untuk: '))}" target="_blank" rel="noopener">${tr('Request a quotation', 'Minta sebut harga')}${I.arrow}</a>
       </div></div>
     </section>
-    <section class="sec visit" id="visit"><div class="wrap visit-in">
+    <section class="sec visit" id="visit"><div class="wrap"><div class="visit-in">
       <div><h2>${tr('Visit us in Chukai', 'Datang ke kedai kami di Chukai')}</h2>
         <address>${D.shop.name}<br>${D.shop.addr.join('<br>')}</address>
         <p class="visit-links"><a class="btn btn-p" href="${D.shop.map}" target="_blank" rel="noopener">${tr('Open in Google Maps', 'Buka di Google Maps')}</a>
         <a class="btn btn-line" href="${wa(tr('Hi OD&P, I would like to ask about printing.', 'Hai OD&P, saya nak tanya tentang cetakan.'))}" target="_blank" rel="noopener">WhatsApp ${D.shop.phone}</a></p></div>
+      <div class="map"><iframe title="${tr('Map showing Orchid Design & Printing in Chukai', 'Peta lokasi Orchid Design & Printing di Chukai')}" src="${D.shop.embed}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
+      </div>
       <dl class="facts">
         <div><dt>${tr('Pickup', 'Ambil sendiri')}</dt><dd>${tr('Free at the shop. We message you when the order is ready.', 'Percuma di kedai. Kami maklumkan bila tempahan siap.')}</dd></div>
         <div><dt>${tr('Delivery', 'Penghantaran')}</dt><dd>${tr('By courier across Malaysia. The fee shows at checkout before you pay.', 'Dengan kurier ke seluruh Malaysia. Caj ditunjukkan semasa checkout sebelum bayar.')}</dd></div>
@@ -229,6 +240,7 @@
         <div><dt>${tr('Schools and offices', 'Sekolah dan pejabat')}</dt><dd>${tr('Ordering with a Local Order (LO)? Message us and we will prepare the quotation and invoice.', 'Tempah dengan Pesanan Tempatan (LO)? Hubungi kami dan kami sediakan sebut harga serta invois.')}</dd></div>
       </dl>
     </div></section>`;
+    if (!dealt) { dealt = true; setTimeout(() => { const w = $('#wall'); if (w) w.classList.remove('deal'); }, 2600); }
     if (anchor) { const t = document.getElementById(anchor); if (t) requestAnimationFrame(() => t.scrollIntoView({ block: 'start' })); }
   }
 
@@ -310,7 +322,7 @@
     const p = P[pcfg.pid];
     if (!parts || parts.q) { const k = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.q : null; $('#qty').innerHTML = qtyHtml(p); if (k) { const b = $(`#qty [data-q="${k}"]`); if (b) b.focus(); } }
     $('#buy').innerHTML = buyHtml(p);
-    $('#stage').innerHTML = A.render(p, pcfg);
+    $('#stage').innerHTML = A.render(p, pcfg, { stage: true });
     $('#stage-cap').textContent = specOf(pcfg).join(' · ');
   }
   function viewProduct(id) {
@@ -323,6 +335,7 @@
         <div class="pd-left">
           <div class="stage"><div id="stage"></div></div>
           <p class="stage-cap"><span>${tr('Preview', 'Pratonton')}</span><span id="stage-cap"></span></p>
+          <label class="pv-name"><span>${tr('Preview only: try your business name', 'Pratonton sahaja: cuba nama bisnes anda')}</span><input data-in="brand" type="text" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="${tr('Type a name', 'Taip nama')}" value="${esc(brand)}"></label>
         </div>
         <div class="pd-right">
           <span class="cat" style="--c:${c.c}">${L(c.name)}</span>
@@ -541,6 +554,7 @@
     const key = a === 'shop' ? 'shop' + (b && C[b] ? '/' + b : '') : '';
     $$('[data-nav]').forEach(n => { if (n.dataset.nav === key) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current'); });
     document.body.dataset.route = a || 'home';
+    requestAnimationFrame(watchTry);
     const now = parts.join('/');
     if (!keepScroll && !(b && (a === '' || a === 'home'))) window.scrollTo(0, 0);
     lastRoute = now;
@@ -597,13 +611,28 @@
       }, 900);
     },
     unpaid() { pending = null; payFail = true; location.hash = '#/checkout'; },
-    print() { window.print(); }
+    print() { window.print(); },
+    brandx() { setBrand(''); $$('[data-in="brand"]').forEach(i => { i.value = ''; }); const i = $('#brand'); if (i) i.focus(); }
   };
+  /* redraw every mockup on the page, after the visitor's name changes */
+  function repaint() {
+    $$('[data-art]').forEach(el => { const p = P[el.dataset.art]; if (p) el.innerHTML = A.render(p, defCfg(p)); });
+    const rows = A.wall(); $$('#wall .wall-track').forEach((t, i) => { t.innerHTML = rows[i]; }); // the tracks stay, so the drift does not restart
+    if ($('#stage') && pcfg) $('#stage').innerHTML = A.render(P[pcfg.pid], pcfg, { stage: true });
+  }
+  let paintT = 0;
+  function setBrand(v) {
+    brand = String(v).slice(0, 24); A.setBrand(brand); store.set('brand', brand.trim());
+    const w = $('#wall'); if (w) w.classList.remove('deal');
+    $$('.try-x').forEach(b => { b.hidden = !brand.trim(); });
+    cancelAnimationFrame(paintT); paintT = requestAnimationFrame(repaint);
+  }
   document.addEventListener('click', e => {
     const el = e.target.closest('[data-act]'); if (!el) return;
     const f = act[el.dataset.act]; if (f) f(el, e);
   });
   const inp = {
+    brand(el) { setBrand(el.value); },
     co(el) { co[el.dataset.k] = el.value; const f = el.closest('.field'); if (f && f.classList.contains('err')) setErr(f.dataset.f, ''); if (el.dataset.k === 'state') { $('#sum').innerHTML = sumHtml(); const x = $('#recv [data-v="delivery"] .c-x'); if (x) x.textContent = rm(shipFee()); } },
     dim(el) { const k = el.dataset.k, max = k === 'h' ? 10 : 50; let v = parseFloat(el.value); if (!isFinite(v)) return; v = Math.min(max, Math.max(1, Math.round(v * 2) / 2)); pcfg[k] = v; refreshProduct(); },
     qty(el) { const v = parseInt(el.value, 10); if (!isFinite(v)) return; pcfg.qty = Math.min(999, Math.max(1, v)); $('#buy').innerHTML = buyHtml(P[pcfg.pid]); const cur = stepBy(P[pcfg.pid].pricing.ladder || P[pcfg.pid].pricing.breaks, P[pcfg.pid].pricing.type === 'area' ? pcfg.qty * pcfg.w * pcfg.h : pcfg.qty); $$('#qty .breaks li').forEach((li, i) => li.classList.toggle('on', (P[pcfg.pid].pricing.ladder || P[pcfg.pid].pricing.breaks)[i] === cur)); },
@@ -623,6 +652,7 @@
     e.preventDefault();
     if (f.dataset.form === 'search') { const q = f.elements.q.value.trim(); location.hash = q ? '#/shop/all/' + encodeURIComponent(q) : '#/shop'; f.elements.q.blur(); }
     if (f.dataset.form === 'co') act.place();
+    if (f.dataset.form === 'try') { const i = $('input', f); if (i) i.blur(); }
     if (f.dataset.form === 'track') {
       const v = f.elements.ono.value.trim().toUpperCase(), o = store.get('orders', []).find(x => x.no === v);
       if (o) location.hash = '#/order/' + o.no;
@@ -633,7 +663,22 @@
     if (e.key === 'Escape') closeAll();
     if (e.key === 'Tab') { const d = $('#drawer'); if (d && !d.hidden) { const f = $$('a[href],button:not([disabled])', d).filter(x => x.tabIndex !== -1); if (!f.length) return; const a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } } }
   });
-  window.addEventListener('hashchange', () => route());
+  /* on small screens the chat button would sit on top of the name field, so it waits until that has scrolled away */
+  function watchTry() { const t = $('.try'); let on = false; if (t) { const r = t.getBoundingClientRect(); on = r.bottom > 0 && r.top < window.innerHeight; } document.body.classList.toggle('at-try', on); }
+  window.addEventListener('scroll', watchTry, { passive: true });
+  window.addEventListener('resize', watchTry);
+  /* page changes cross-fade where the browser supports it; a product card grows into the product preview */
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  window.addEventListener('hashchange', () => {
+    if (document.startViewTransition && !calm.matches) document.startViewTransition(() => route());
+    else route();
+  });
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a.pcard[href^="#/p/"]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    $$('.stage').forEach(x => { x.style.viewTransitionName = 'none'; });
+    const t = $('.tile', a); if (t) t.style.viewTransitionName = 'pstage';
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { A.flush(); if (brand.trim()) repaint(); });
 
   shell(); route();
 })();

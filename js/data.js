@@ -9,16 +9,17 @@ window.OD = (function () {
     phone: '019-988 7960',
     addr: ['PT 15707-A, Tingkat Bawah', 'Bangunan Yayasan Islam, Kampung Gong Limau', '24000 Chukai, Kemaman, Terengganu'],
     map: 'https://www.google.com/maps/search/?api=1&query=Orchid+Design+%26+Printing+Chukai+Kemaman',
+    embed: 'https://www.google.com/maps?q=Orchid+Design+%26+Printing,+Chukai,+Kemaman,+Terengganu&z=16&output=embed',
     fb: 'https://www.facebook.com/orchidprintingkmn/'
   };
 
-  // colours follow the letters of the logo: r, c, h, i, d
+  // colours follow the letters of the logo: r, c, h, i, d. b and fg colour the home page block, art names the product drawn on it
   const cats = [
-    { id: 'banner', c: '#0e989e', name: { en: 'Banner & Bunting', ms: 'Banner & Bunting' } },
-    { id: 'sticker', c: '#3e9b2f', name: { en: 'Sticker & Label', ms: 'Sticker & Label' } },
-    { id: 'card', c: '#f08a00', name: { en: 'Business Card', ms: 'Kad Nama' } },
-    { id: 'stand', c: '#0a53be', name: { en: 'Display Stand', ms: 'Display Stand' } },
-    { id: 'apparel', c: '#e3125c', name: { en: 'Apparel Printing', ms: 'Cetakan Baju' } }
+    { id: 'banner', c: '#0e989e', b: '#0b848a', fg: '#fff', art: 'bunting', name: { en: 'Banner & Bunting', ms: 'Banner & Bunting' } },
+    { id: 'sticker', c: '#3e9b2f', b: '#2f8424', fg: '#fff', art: 'sheet', name: { en: 'Sticker & Label', ms: 'Sticker & Label' } },
+    { id: 'card', c: '#f08a00', b: '#f08a00', fg: '#1b1320', art: 'thanks', name: { en: 'Business Card', ms: 'Kad Nama' } },
+    { id: 'stand', c: '#0a53be', b: '#0a53be', fg: '#fff', art: 'xstand', name: { en: 'Display Stand', ms: 'Display Stand' } },
+    { id: 'apparel', c: '#e3125c', b: '#d6115a', fg: '#fff', art: 'jersey', name: { en: 'Apparel Printing', ms: 'Cetakan Baju' } }
   ];
 
   const pcs = { en: 'pcs', ms: 'keping' }, pc = { en: 'pc', ms: 'keping' }, unit = { en: 'unit', ms: 'unit' };

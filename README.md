@@ -12,6 +12,9 @@ This is a demo, not the live store:
 ## What it shows
 
 - Home, product list by category, search, English and Bahasa Malaysia
+- A name field on the home and product pages that puts the visitor's business name on the sample designs (preview only, kept in their own browser)
+- Banner, bunting and stand previews drawn to scale beside a 168 cm figure
+- Google map of the shop
 - Product pages where the price updates with size, material, finishing and quantity
 - Artwork choices: upload, send later, or ask for design
 - Cart, one-page checkout with pickup or courier delivery, FPX, card and e-wallet options
